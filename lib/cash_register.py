@@ -10,7 +10,6 @@ class CashRegister:
 
         self.total = 0
         self.items = []
-        # Use the exact name expected by the test
         self.previous_transactions = []
 
     @property
@@ -25,27 +24,32 @@ class CashRegister:
             print("Not valid discount")
 
     def add_item(self, item, price, quantity=1):
+        # Update total
         self.total += price * quantity
-        self.items.append(item)
+        # Add item multiple times if quantity > 1
+        for _ in range(quantity):
+            self.items.append(item)
+        # Record transaction
         transaction = {"item": item, "price": price, "quantity": quantity}
         self.previous_transactions.append(transaction)
 
     def apply_discount(self):
-        if not self.previous_transactions:
+        if self._discount == 0 or not self.previous_transactions:
             print("There is no discount to apply.")
             return
+        # Apply discount
         discount_amount = self.total * (self._discount / 100)
         self.total -= discount_amount
-        last_transaction = self.previous_transactions.pop()
-        if last_transaction["item"] in self.items:
-            self.items.remove(last_transaction["item"])
+        print(f"After the discount, the total comes to ${int(self.total)}.")
 
     def void_last_transaction(self):
         if not self.previous_transactions:
             print("No transaction to void.")
             return
+        # Remove last transaction
         last_transaction = self.previous_transactions.pop()
         self.total -= last_transaction["price"] * last_transaction["quantity"]
-        if last_transaction["item"] in self.items:
-            self.items.remove(last_transaction["item"])
-
+        # Remove items from list
+        for _ in range(last_transaction["quantity"]):
+            if last_transaction["item"] in self.items:
+                self.items.remove(last_transaction["item"])
